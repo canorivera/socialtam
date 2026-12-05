@@ -12,6 +12,6 @@ def parse_args():
     
     return parser.parse_args()
 
-def get_csvs(cli_args):
+def get_csvs(cli_args = parse_args()):
     data_dir = cli_args.data_path
-    return [file for file in sorted(data_dir.glob("*.csv"))]
+    return {path.stem: path for path in sorted(data_dir.glob("*.csv"))}
