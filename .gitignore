@@ -1,5 +1,11 @@
+# data
+**/data/
+**/10_data/
 
-data/
-10_data/
-venv/
-.venv/
+# python virtual environments
+**/venv/
+**/.venv/
+
+# python cached files
+**/__pycache__/
+**.pyc
