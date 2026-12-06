@@ -1,8 +1,39 @@
 """Representations and methods of a social network."""
 
+# grados de separacion(a: id, b: id) -> #saltos o sin camino
+
+# usuarios a k saltos(u: id, k: int) -> # lista ids sin u
+
+# cadena más sólida(a: id, b: id) -> lista de ids y medida solidez o sin camino
+
+# red troncal() -> lista de amistades elegidas y peso total 
+
+# sugerencias de amistad(u: id) -> lista de pares (id, amigos_en_comun)
+
+# busqueda por prefijo(texto: str) -> lista de ids 
+
+# ranking(k: int) -> k pares (id, número de amigos)
+
+# actualizar red(u: user) -> new ranking sin rehacerlo todo
+
+import utils 
+import graph
+import user 
+
 class SocialNetwork:
     def __init__(self):
-        pass
+        self.users = {}
+        self.network_graph = graph.Graph()
+    
+    def create_network(self, data_dict):
+        # create users in users dictionary and in a new graph
+        for row in utils.read_rows(data_dict['usuarios']):
+            new_user = user.User(int(row[0]), row[1], row[2], int(row[3]))
+            self.users[new_user.user_id] = new_user 
+            self.network_graph.add_node(new_user.user_id)
+        
+        for row in utils.read_rows(data_dict['amistades']):
+            self.network_graph.add_edge(int(row[0]), int(row[1]), int(row[2]))
     
     def degrees_of_separation(self, a, b):
         """Minimum number of edges between two users"""
@@ -39,6 +70,5 @@ class SocialNetwork:
     def remove_friendship(self, u1, u2):
         """Remove a friendship from the network :)"""
 
-if __name__ == "__main__":
-    sn = SocialNetwork()
-    print(sn.degrees_of_separation(1,1))
+
+

@@ -1,8 +1,5 @@
 """Graph and UserGraph classes."""
 
-import user
-import utils
-
 class Graph:
     """Graph class."""
     def __init__(self) -> None:
@@ -46,20 +43,3 @@ class Graph:
     def immediate_neighbors(self, node):
         """Get all of the adjacent nodes of a node"""
         return self._adjancency_list[node].keys()
-
-class UserGraph(Graph):
-    def __init__(self):
-        super().__init__()
-        self.users = {}
-    
-    def set_users(self):
-        for row in utils.read_rows(utils.get_csvs()['usuarios']):
-            new_user = user.User(int(row[0]), row[1], row[2], int(row[3]))
-            self._adjancency_list[new_user.id] = {}
-            self.users[new_user.id] = new_user
-    
-    def set_friendships(self):
-        for row in utils.read_rows(utils.get_csvs()['amistades']):
-            self._adjancency_list[int(row[0])][int(row[1])] = int(row[2])
-            self._adjancency_list[int(row[1])][int(row[0])] = int(row[2])
-
