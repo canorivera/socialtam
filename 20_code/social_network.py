@@ -18,6 +18,7 @@
 
 import user 
 import utils 
+import heap
 import graph
 import graph_algorithms
 
@@ -57,9 +58,31 @@ class SocialNetwork:
         raise NotImplementedError
     
     def suggest_friends(self, u):
-        """List of friends of friends who are not friends of the users, by the number of friends in common"""
-        raise NotImplementedError
+        """List of friends of friends who are not friends of the users, by the number of friends in common"""        
+        u_friends = self.network_graph.immediate_neighbors(u)
+        
+        # O(sum of deg(f))
+        suggestions_by_user = {}
+        for f in u_friends:
+            for g in self.network_graph.immediate_neighbors(f):
+                if g != u and g not in u_friends:
+                    suggestions_by_user[g] = suggestions_by_user.get(g, 0) + 1
     
+        # O(s + d)
+        d = len(u_friends) 
+        buckets = [[] for _ in range(d + 1)] 
+        for g, count in suggestions_by_user.items():
+            buckets[count].append(g)
+    
+        result = []
+        for count in range(d, 0, -1):
+            if buckets[count]:
+                minheap = heap.MinHeap(buckets[count])  # O(b)
+                while len(minheap) > 0:
+                    result.append((minheap.pop(), count))  # O(log b) per pop
+        return result
+    
+
     def search_by_name_prefix(self, name_prefix):
         """List of users whose name starts with the prefix"""
         raise NotImplementedError
