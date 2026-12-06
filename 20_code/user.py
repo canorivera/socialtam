@@ -1,3 +1,4 @@
+"""User dataclass."""
 from dataclasses import dataclass
 
 @dataclass

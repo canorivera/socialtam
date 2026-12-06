@@ -1,3 +1,4 @@
+"""Utilities to load files, etc."""
 import argparse
 from pathlib import Path
 import csv 
@@ -17,7 +18,5 @@ def get_csvs(cli_args):
 
 def read_rows(path, newline="", encoding="utf-8"):
     with open(path, newline=newline, encoding=encoding) as file:
-        reader = csv.reader(file)
-        next(reader)
-        for row in reader:
+        for row in csv.DictReader(file):
             yield row
