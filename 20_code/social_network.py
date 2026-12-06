@@ -16,9 +16,11 @@
 
 # actualizar red(u: user) -> new ranking sin rehacerlo todo
 
+import user 
 import utils 
 import graph
-import user 
+import graph_algorithms
+
 
 class SocialNetwork:
     def __init__(self):
@@ -28,26 +30,29 @@ class SocialNetwork:
     def create_network(self, data_dict):
         # create users in users dictionary and in a new graph
         for row in utils.read_rows(data_dict['usuarios']):
-            new_user = user.User(int(row[0]), row[1], row[2], int(row[3]))
+            new_user = user.User(int(row['id']), row['nombre'], row['carrera'], int(row['semestre']))
             self.users[new_user.user_id] = new_user 
             self.network_graph.add_node(new_user.user_id)
         
         for row in utils.read_rows(data_dict['amistades']):
-            self.network_graph.add_edge(int(row[0]), int(row[1]), int(row[2]))
+            self.network_graph.add_edge(int(row['usuario_a']), int(row['usuario_b']), int(row['interacciones_mes']))
     
     def degrees_of_separation(self, a, b):
         """Minimum number of edges between two users"""
-        raise NotImplementedError
+        distances = graph_algorithms.bfs(self.network_graph, a, b)
+        return distances.get(b, None)
     
     def kth_degree_neighbors(self, u, k):
         """List of users within k edges"""
-        raise NotImplementedError
+        distances = graph_algorithms.bfs(self.network_graph, u, max_depth= k)
+        distances.pop(u, None)
+        return distances
     
     def strongest_chain(self, a, b):
         """List of users and strenght measure of the chain that most strongly links users"""
         raise NotImplementedError
     
-    def backbone_network(self, g):
+    def backbone_network(self):
         """The minimum sets of friendships that bind together each connex component of the network"""
         raise NotImplementedError
     
@@ -61,14 +66,15 @@ class SocialNetwork:
     
     def influence_ranking(self, k):
         """Ranking of the kth users with most friends"""
-        return NotImplementedError
+        raise NotImplementedError
     
     def add_friendship(self, u1, u2, interactions):
         """Add a frienship to the network :("""
-        return NotImplementedError
+        raise NotImplementedError
     
     def remove_friendship(self, u1, u2):
         """Remove a friendship from the network :)"""
+        raise NotImplementedError
 
 
 
