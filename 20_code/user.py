@@ -5,4 +5,4 @@ class User:
     id: int
     name: str
     program: str
-    semestre: int
+    semester: int
