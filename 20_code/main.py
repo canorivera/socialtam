@@ -1,11 +1,7 @@
 """Demo script."""
 import utils 
-
 from pprint import pprint
-
 import social_network
-import graph_algorithms
-
 
 choice_prompt = """
 Elija el programa a ejecutar:
@@ -49,7 +45,7 @@ def menu():
             case 6:
                 pprint(sn.search_by_name_prefix("ÓSC"))
             case 7: 
-                pprint(sn.influence_ranking(1))
+                pprint(sn.influence_ranking(5))
             case 8:
                 pprint(sn.add_friendship(1, 2, 3))
             case 9:

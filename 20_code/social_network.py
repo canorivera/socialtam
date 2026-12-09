@@ -21,27 +21,32 @@ import utils
 import math
 import heap
 import trie
+import avl 
 import graph
 import graph_algorithms
 
 
 class SocialNetwork:
     def __init__(self):
-        self.users = {}
+        self.network_users = {}
         self.network_graph = graph.Graph()
-        self.trie = trie.Trie()
+        self.network_trie = trie.Trie()
+        self.network_avl = avl.AVL()
     
     def create_network(self, data_dict):
         # create users in users dictionary and in a new graph
         for row in utils.read_rows(data_dict['usuarios']):
             new_user = user.User(int(row['id']), row['nombre'], row['carrera'], int(row['semestre']))
-            self.users[new_user.user_id] = new_user 
+            self.network_users[new_user.user_id] = new_user 
             self.network_graph.add_node(new_user.user_id)
             normalized_name = utils.normalize_string(new_user.name)
-            self.trie.insert(normalized_name, new_user.user_id)
+            self.network_trie.insert(normalized_name, new_user.user_id)
         
         for row in utils.read_rows(data_dict['amistades']):
             self.network_graph.add_edge(int(row['usuario_a']), int(row['usuario_b']), int(row['interacciones_mes']))
+        
+        for u in self.network_users:
+            self.network_avl.insert((self.network_graph.degree(u), u))
     
     def degrees_of_separation(self, a, b):
         """Minimum number of edges between two users"""
@@ -96,19 +101,35 @@ class SocialNetwork:
 
     def search_by_name_prefix(self, name_prefix):
         """List of users whose name starts with the prefix"""
-        return self.trie.search_values_with_prefix(utils.normalize_string(name_prefix))
+        return self.network_trie.search_values_with_prefix(utils.normalize_string(name_prefix))
     
     def influence_ranking(self, k):
         """Ranking of the kth users with most friends"""
-        raise NotImplementedError
+        return self.network_avl.largest(k)
     
     def add_friendship(self, u1, u2, interactions):
-        """Add a frienship to the network :("""
-        raise NotImplementedError
+        """Add a frienship to the network :)"""
+        if u1 == u2 or not self.network_graph.has_node(u1) or not self.network_graph.has_node(u2):
+            print("Input valid users")
+        # if they were already friends, update the interactions
+        if self.network_graph.has_edge(u1, u2):
+            self.network_graph.add_edge(u1, u2, interactions)
+        # if not, add the edge to the graph and update the avl 
+        else:
+            self.network_avl.delete((self.network_graph.degree(u1), u1))
+            self.network_avl.delete((self.network_graph.degree(u2), u2))
+            self.network_graph.add_edge(u1, u2, interactions)
+            self.network_avl.insert((self.network_graph.degree(u1), u1))
+            self.network_avl.insert((self.network_graph.degree(u2), u2))
     
     def remove_friendship(self, u1, u2):
-        """Remove a friendship from the network :)"""
-        raise NotImplementedError
+        """Remove a friendship from the network :("""
+        if self.network_graph.has_edge(u1, u2):
+            self.network_avl.delete((self.network_graph.degree(u1), u1))
+            self.network_avl.delete((self.network_graph.degree(u2), u2))
+            self.network_graph.remove_edge(u1, u2)
+            self.network_avl.insert((self.network_graph.degree(u1), u1))
+            self.network_avl.insert((self.network_graph.degree(u2), u2))
 
 
 
