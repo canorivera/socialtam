@@ -37,28 +37,23 @@ def menu():
             case 0:
                 pass
             case 1:
-                #print(sn.degrees_of_separation(1, 11))
-                pass
+                pprint(sn.degrees_of_separation(1, 11))
             case 2:
-                #pprint(sn.kth_degree_neighbors(1, 5))
-                pass
+                pprint(sn.kth_degree_neighbors(1, 5))
             case 3:
-                #pprint(sn.strongest_chain(1,2))
-                pass
+                pprint(sn.strongest_chain(1,2))
             case 4:
                 pprint(sn.backbone_network())
-                pass
             case 5:
-                # pprint(suggest_friends)
-                pass
+                pprint(sn.suggest_friends(1))
             case 6:
-                pass
+                pprint(sn.search_by_name_prefix("ÓSC"))
             case 7: 
-                pass
+                pprint(sn.influence_ranking(1))
             case 8:
-                pass
+                pprint(sn.add_friendship(1, 2, 3))
             case 9:
-                pass
+                pprint(sn.remove_friendship(1,2))
             case _:
                 print("Por favor ingrese una opción válida.")
 

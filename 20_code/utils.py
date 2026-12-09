@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 import csv 
+import unicodedata
 
 def parse_cli_args():
     parser = argparse.ArgumentParser()
@@ -20,3 +21,8 @@ def read_rows(path, newline="", encoding="utf-8"):
     with open(path, newline=newline, encoding=encoding) as file:
         for row in csv.DictReader(file):
             yield row
+
+def normalize_string(text):
+    text = unicodedata.normalize("NFD", text.lower().strip())
+    text = "".join(c for c in text if c == "\u0303" or not unicodedata.combining(c))
+    return unicodedata.normalize("NFC", text)

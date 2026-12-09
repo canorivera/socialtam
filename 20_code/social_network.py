@@ -20,6 +20,7 @@ import user
 import utils 
 import math
 import heap
+import trie
 import graph
 import graph_algorithms
 
@@ -28,6 +29,7 @@ class SocialNetwork:
     def __init__(self):
         self.users = {}
         self.network_graph = graph.Graph()
+        self.trie = trie.Trie()
     
     def create_network(self, data_dict):
         # create users in users dictionary and in a new graph
@@ -35,6 +37,8 @@ class SocialNetwork:
             new_user = user.User(int(row['id']), row['nombre'], row['carrera'], int(row['semestre']))
             self.users[new_user.user_id] = new_user 
             self.network_graph.add_node(new_user.user_id)
+            normalized_name = utils.normalize_string(new_user.name)
+            self.trie.insert(normalized_name, new_user.user_id)
         
         for row in utils.read_rows(data_dict['amistades']):
             self.network_graph.add_edge(int(row['usuario_a']), int(row['usuario_b']), int(row['interacciones_mes']))
@@ -92,7 +96,7 @@ class SocialNetwork:
 
     def search_by_name_prefix(self, name_prefix):
         """List of users whose name starts with the prefix"""
-        raise NotImplementedError
+        return self.trie.search_values_with_prefix(utils.normalize_string(name_prefix))
     
     def influence_ranking(self, k):
         """Ranking of the kth users with most friends"""
