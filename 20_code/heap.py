@@ -9,8 +9,26 @@ class Heap:
     def __len__(self):
         return len(self._data) - 1
     
+    def is_empty(self):
+        return len(self._data) < 2
+    
+    def contains(self, element):
+        flag = False
+        idx = 1
+        while not flag and idx < len(self._data):
+            if self._data[idx] == element:
+                flag = True
+            idx += 1
+        return flag 
+    
     def _swap(self, idx1, idx2):
         self._data[idx1], self._data[idx2] = self._data[idx2], self._data[idx1]
+        
+    def peek(self):
+            if self.is_empty():
+                raise IndexError("Empty heap")
+            else:
+                return self._data[1]
     
     def _higher_priority(self, a, b):
         raise NotImplementedError
@@ -49,24 +67,18 @@ class Heap:
                 break
 
     def pop(self):
-        if len(self._data) < 2:
+        if self.is_empty():
             raise IndexError("Empty heap")
         
         top = self._data[1]
         
         last = self._data.pop()
         
-        if len(self._data) > 1:
+        if not self.is_empty():
             self._data[1] = last
             self._sift_down(1)
         
         return top
-
-    def peek(self):
-        if len(self._data) < 2:
-            raise IndexError("Empty heap")
-        else:
-            return self._data[1]
 
 class MinHeap(Heap):
     def _higher_priority(self, a, b):

@@ -47,6 +47,7 @@ def menu():
             case 4:
                 pass
             case 5:
+                # pprint(suggest_friends)
                 pass
             case 6:
                 pass

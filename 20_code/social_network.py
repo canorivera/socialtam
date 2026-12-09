@@ -18,6 +18,7 @@
 
 import user 
 import utils 
+import math
 import heap
 import graph
 import graph_algorithms
@@ -51,7 +52,13 @@ class SocialNetwork:
     
     def strongest_chain(self, a, b):
         """List of users and strenght measure of the chain that most strongly links users"""
-        raise NotImplementedError
+        if not self.network_graph.has_node(a) or not self.network_graph.has_node(b):
+            return None
+        total_cost, path = graph_algorithms.dijkstra_path(self.network_graph, a, b, cost = graph_algorithms.strength_cost(graph_algorithms.max_weight(self.network_graph)))
+        if path is None:
+            return None 
+        else:
+            return math.exp(-total_cost), path
     
     def backbone_network(self):
         """The minimum sets of friendships that bind together each connex component of the network"""
@@ -78,7 +85,7 @@ class SocialNetwork:
         for count in range(d, 0, -1):
             if buckets[count]:
                 minheap = heap.MinHeap(buckets[count])  # O(b)
-                while len(minheap) > 0:
+                while not minheap.is_empty():
                     result.append((minheap.pop(), count))  # O(log b) per pop
         return result
     
