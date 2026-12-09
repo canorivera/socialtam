@@ -29,8 +29,62 @@ def bfs(G, start_node, target = None, max_depth = math.inf):
     
     return visited
 
-def prim():
-    raise NotImplementedError
+def prim(G, cost = None):
+    if cost is None:
+        cost = lambda u, v, w: w 
+    
+    mh = heap.MinHeap()
+    done = set()
+    distance = {}
+    parent = {}
+    root = {}
+    
+    for node in G.nodes():
+        if node not in done:
+            start_node = node 
+            mh.push((0, start_node))
+    
+            distance[start_node] = 0
+            parent[start_node] = None
+            root[start_node] = start_node
+            
+            while not mh.is_empty():
+                _, current_node = mh.pop()
+                if current_node in done:
+                    continue
+                
+                done.add(current_node)
+                
+                for neighbor in G.immediate_neighbors(current_node):
+                    if neighbor in done:
+                        continue
+                    
+                    next_cost = cost(current_node, neighbor, G.edge_weight(current_node, neighbor))
+                    
+                    if neighbor not in distance or next_cost < distance[neighbor]:
+                        distance[neighbor] = next_cost
+                        parent[neighbor] = current_node
+                        root[neighbor] = start_node
+                        mh.push((next_cost, neighbor))
+    return distance, parent, root
+
+def prim_trees(G, cost = None):
+    distance, parent, root = prim(G, cost)
+    
+    trees = {}
+    for v in parent:
+        r = root[v]
+        if r not in trees:
+            trees[r] = {"friendships": [], "weight": 0}
+        if parent[v] is not None:
+            w = G.edge_weight(parent[v], v)
+            trees[r]["friendships"].append((parent[v], v, w))
+            trees[r]["weight"] += w
+
+    total = 0
+    for r in trees:
+        total += trees[r]["weight"]
+    return trees, total
 
 def dijkstra(G, start_node, target = None, cost = None):
     if cost is None: 

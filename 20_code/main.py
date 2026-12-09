@@ -43,8 +43,10 @@ def menu():
                 #pprint(sn.kth_degree_neighbors(1, 5))
                 pass
             case 3:
+                #pprint(sn.strongest_chain(1,2))
                 pass
             case 4:
+                pprint(sn.backbone_network())
                 pass
             case 5:
                 # pprint(suggest_friends)
@@ -66,7 +68,4 @@ if __name__ == "__main__":
     sn = social_network.SocialNetwork()
     sn.create_network(csvs)
     
-    #pprint(sn.network_graph._adjacency_list)
-    
-    
-    #menu()
+    menu()

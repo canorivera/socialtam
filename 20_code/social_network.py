@@ -62,7 +62,7 @@ class SocialNetwork:
     
     def backbone_network(self):
         """The minimum sets of friendships that bind together each connex component of the network"""
-        raise NotImplementedError
+        return graph_algorithms.prim_trees(self.network_graph, cost = lambda u, v, w: -w)
     
     def suggest_friends(self, u):
         """List of friends of friends who are not friends of the users, by the number of friends in common"""        
