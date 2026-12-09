@@ -46,7 +46,7 @@ class SocialNetwork:
             self.network_graph.add_edge(int(row['usuario_a']), int(row['usuario_b']), int(row['interacciones_mes']))
         
         for u in self.network_users:
-            self.network_avl.insert((self.network_graph.degree(u), u))
+            self.network_avl.insert((self.network_graph.degree(u), -u))
     
     def degrees_of_separation(self, a, b):
         """Minimum number of edges between two users"""
@@ -105,31 +105,36 @@ class SocialNetwork:
     
     def influence_ranking(self, k):
         """Ranking of the kth users with most friends"""
-        return self.network_avl.largest(k)
+        return [(f, -u) for f, u in self.network_avl.largest(k)]
     
     def add_friendship(self, u1, u2, interactions):
         """Add a frienship to the network :)"""
-        if u1 == u2 or not self.network_graph.has_node(u1) or not self.network_graph.has_node(u2):
-            print("Input valid users")
+        if u1 == u2 or not self.network_graph.has_node(u1) or not self.network_graph.has_node(u2) or interactions < 0:
+            print("Make sure the input is valid")
+            return False
         # if they were already friends, update the interactions
         if self.network_graph.has_edge(u1, u2):
             self.network_graph.add_edge(u1, u2, interactions)
         # if not, add the edge to the graph and update the avl 
         else:
-            self.network_avl.delete((self.network_graph.degree(u1), u1))
-            self.network_avl.delete((self.network_graph.degree(u2), u2))
+            self.network_avl.delete((self.network_graph.degree(u1), -u1))
+            self.network_avl.delete((self.network_graph.degree(u2), -u2))
             self.network_graph.add_edge(u1, u2, interactions)
-            self.network_avl.insert((self.network_graph.degree(u1), u1))
-            self.network_avl.insert((self.network_graph.degree(u2), u2))
+            self.network_avl.insert((self.network_graph.degree(u1), -u1))
+            self.network_avl.insert((self.network_graph.degree(u2), -u2))
+        return True
     
     def remove_friendship(self, u1, u2):
         """Remove a friendship from the network :("""
         if self.network_graph.has_edge(u1, u2):
-            self.network_avl.delete((self.network_graph.degree(u1), u1))
-            self.network_avl.delete((self.network_graph.degree(u2), u2))
+            self.network_avl.delete((self.network_graph.degree(u1), -u1))
+            self.network_avl.delete((self.network_graph.degree(u2), -u2))
             self.network_graph.remove_edge(u1, u2)
-            self.network_avl.insert((self.network_graph.degree(u1), u1))
-            self.network_avl.insert((self.network_graph.degree(u2), u2))
+            self.network_avl.insert((self.network_graph.degree(u1), -u1))
+            self.network_avl.insert((self.network_graph.degree(u2), -u2))
+            return True
+        else:
+            return False
 
 
 

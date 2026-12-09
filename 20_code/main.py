@@ -25,7 +25,7 @@ def ask_int(prompt):
         except ValueError:
             print("Por favor, ingrese un número entero.")
 
-def menu():
+def menu(sn):
     choice = None
     while choice != 0:
         choice = ask_int(choice_prompt)
@@ -33,23 +33,62 @@ def menu():
             case 0:
                 pass
             case 1:
-                pprint(sn.degrees_of_separation(1, 11))
+                u1 = ask_int("Ingrese el id del usuario 1: ")
+                u2 = ask_int("Ingrese el id del usuario 2: ")
+                d = sn.degrees_of_separation(u1, u2)
+                if d is not None:
+                    print(f"Hay {d} grados de separación entre {u1} ({sn.network_users[u1].name}) y {u2} ({sn.network_users[u2].name})")
+                else: 
+                    print(f"Sin camino entre {u1} ({sn.network_users[u1].name}) y {u2} ({sn.network_users[u2].name})")
             case 2:
-                pprint(sn.kth_degree_neighbors(1, 5))
+                u = ask_int("Ingrese el id del usuario: ")
+                k = ask_int("Ingrese el número de grados de separación: ")
+                neighbors = sn.kth_degree_neighbors(u, k)
+                for n in neighbors:
+                    print(f"El usuario {n} ({sn.network_users[n].name}) está a {neighbors[n]} grados del usuario {u} ({sn.network_users[u].name})")
             case 3:
-                pprint(sn.strongest_chain(1,2))
+                u1 = ask_int("Ingrese el id del usuario 1: ")
+                u2 = ask_int("Ingrese el id del usuario 2: ")
+                res = sn.strongest_chain(u1, u2)
+                if res is not None:
+                    m, p = res
+                    print(f"La cadena de mayor sólidez que vincula al usuario {u1} con {u2} es {p}. \n Su solidez es de {m}")
+                else:
+                    print(f"Sin camino entre {u1} ({sn.network_users[u1].name}) y {u2} ({sn.network_users[u2].name})")
             case 4:
+                print("Los árboles troncales de la red están dados por: ")
                 pprint(sn.backbone_network())
             case 5:
-                pprint(sn.suggest_friends(1))
+                u = ask_int("Ingrese el id del usuario: ")
+                print(f"Las amistades sugeridas para el usuario {u} ({sn.network_users[u].name}) son: ")
+                for s, c in sn.suggest_friends(u):
+                    print(f"El usuario {s} ({sn.network_users[s].name}) pues tienen {c} amistades en común")
             case 6:
-                pprint(sn.search_by_name_prefix("ÓSC"))
+                pf = input("Ingrese el prefijo a buscar: ")
+                print("Los usuarios cuyo nombre coincide son: ")
+                for u in sn.search_by_name_prefix(pf):
+                    print(f"El usuario {u} ({sn.network_users[u].name})")
             case 7: 
-                pprint(sn.influence_ranking(5))
+                k = ask_int("Ingrese el número de usuarios del ranking a consultar: ")
+                for f, u in sn.influence_ranking(k):
+                    print(f"El usuario {u} ({sn.network_users[u].name}) con {f} amigos")
             case 8:
-                pprint(sn.add_friendship(1, 2, 3))
+                u1 = ask_int("Ingrese el id del usuario 1: ")
+                u2 = ask_int("Ingrese el id del usuario 2: ")
+                k = ask_int("Ingrese el número de interacciones: ")
+                flag = sn.add_friendship(u1, u2, k)
+                if flag:
+                    print("Amistad añadida :)")
             case 9:
-                pprint(sn.remove_friendship(1,2))
+                u1 = ask_int("Ingrese el id del usuario 1: ")
+                u2 = ask_int("Ingrese el id del usuario 2: ")
+                flag = sn.remove_friendship(u1, u2)
+                if flag:
+                    print("Amistad eliminada :(")
+                else:
+                    print("No eran amigos")
+            case 10:
+                pass
             case _:
                 print("Por favor ingrese una opción válida.")
 
@@ -59,4 +98,4 @@ if __name__ == "__main__":
     sn = social_network.SocialNetwork()
     sn.create_network(csvs)
     
-    menu()
+    menu(sn)

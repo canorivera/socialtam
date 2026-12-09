@@ -17,7 +17,7 @@ def get_csvs(cli_args):
     data_dir = cli_args.data_path
     return {path.stem: path for path in sorted(data_dir.glob("*.csv"))}
 
-def read_rows(path, newline="", encoding="utf-8"):
+def read_rows(path, newline="", encoding="utf-8-sig"):
     with open(path, newline=newline, encoding=encoding) as file:
         for row in csv.DictReader(file):
             yield row
