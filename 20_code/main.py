@@ -1,4 +1,5 @@
 """Demo script."""
+import time
 import utils 
 from pprint import pprint
 import social_network
@@ -15,6 +16,7 @@ Elija el programa a ejecutar:
 7. Ranking de influencia 
 8. Añadir amistad
 9. Quitar amistad 
+10. Sugerencias de amistad con ML (Node2Vec)
 """
 
 def ask_int(prompt):
@@ -52,7 +54,7 @@ def menu(sn):
                 res = sn.strongest_chain(u1, u2)
                 if res is not None:
                     m, p = res
-                    print(f"La cadena de mayor sólidez que vincula al usuario {u1} con {u2} es {p}. \n Su solidez es de {m}")
+                    print(f"La cadena de mayor sólidez que vincula al usuario {u1} con {u2} es {p}. \n Probabilidad de la presentación: {m:.2%}")
                 else:
                     print(f"Sin camino entre {u1} ({sn.network_users[u1].name}) y {u2} ({sn.network_users[u2].name})")
             case 4:
@@ -88,7 +90,14 @@ def menu(sn):
                 else:
                     print("No eran amigos")
             case 10:
-                pass
+                u = ask_int("Ingrese el id del usuario: ")
+                suggestions = sn.suggest_friends_ml(u)
+                if suggestions is None:
+                    print(f"El usuario {u} ({sn.network_users[u].name}) no tiene amistades: Node2Vec no tiene información sobre él")
+                else:
+                    print(f"Amistades sugeridas por Node2Vec para el usuario {u} ({sn.network_users[u].name}): ")
+                    for s, sim in suggestions:
+                        print(f"El usuario {s} ({sn.network_users[s].name}), similitud {sim:.3f}")
             case _:
                 print("Por favor ingrese una opción válida.")
 

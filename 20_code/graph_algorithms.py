@@ -142,5 +142,5 @@ def max_weight(G):
             m = max(m, G.edge_weight(u,v))
     return m 
 
-def strength_cost(max_w):
-    return lambda u, v, w: -math.log((w + 1)/(max_w + 1))
+def strength_cost():
+    return lambda u, v, w: -math.log(-math.expm1(-(w + 1) / 30))

@@ -32,7 +32,8 @@ class SocialNetwork:
         self.network_graph = graph.Graph()
         self.network_trie = trie.Trie()
         self.network_avl = avl.AVL()
-    
+        self._ml_model = None  # extra feature: cached Node2Vec vectors, None = not trained or stale
+
     def create_network(self, data_dict):
         # create users in users dictionary and in a new graph
         for row in utils.read_rows(data_dict['usuarios']):
@@ -63,7 +64,7 @@ class SocialNetwork:
         """List of users and strenght measure of the chain that most strongly links users"""
         if not self.network_graph.has_node(a) or not self.network_graph.has_node(b):
             return None
-        total_cost, path = graph_algorithms.dijkstra_path(self.network_graph, a, b, cost = graph_algorithms.strength_cost(graph_algorithms.max_weight(self.network_graph)))
+        total_cost, path = graph_algorithms.dijkstra_path(self.network_graph, a, b, cost = graph_algorithms.strength_cost())
         if path is None:
             return None 
         else:
@@ -122,6 +123,7 @@ class SocialNetwork:
             self.network_graph.add_edge(u1, u2, interactions)
             self.network_avl.insert((self.network_graph.degree(u1), -u1))
             self.network_avl.insert((self.network_graph.degree(u2), -u2))
+        self._ml_model = None  # the network changed: retrain on the next ML request
         return True
     
     def remove_friendship(self, u1, u2):
@@ -132,9 +134,25 @@ class SocialNetwork:
             self.network_graph.remove_edge(u1, u2)
             self.network_avl.insert((self.network_graph.degree(u1), -u1))
             self.network_avl.insert((self.network_graph.degree(u2), -u2))
+            self._ml_model = None  # the network changed: retrain on the next ML request
             return True
         else:
             return False
+
+    def suggest_friends_ml(self, u, k=10):
+        if self.network_graph.degree(u) == 0:
+            return None
+        if self._ml_model is None:
+            import ml_utils  # imported here so the rest of the demo doesn't need PyTorch
+            Z, id_to_row, row_to_id = ml_utils.fit_full_network(self.network_users, self.network_graph)
+            self._ml_model = (ml_utils.normalize_rows(Z), id_to_row, row_to_id)
+        Zn, id_to_row, row_to_id = self._ml_model
+        scores = Zn @ Zn[id_to_row[u]]  # cosine with every user: O(V * d)
+        friends = self.network_graph.immediate_neighbors(u)
+        candidates = [(-scores[row], row_to_id[row]) for row in range(len(row_to_id))
+                    if row_to_id[row] != u and row_to_id[row] not in friends]
+        candidates.sort()  # O(V log V)
+        return [(v, float(-s)) for s, v in candidates[:k]]
 
 
 
