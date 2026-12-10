@@ -9,3 +9,6 @@
 # python cached files
 **/__pycache__/
 **.pyc
+
+# results (plots, CSVs)
+#**/30_out/
