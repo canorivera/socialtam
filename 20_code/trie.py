@@ -28,4 +28,4 @@ class Trie:
                 return []
             current = current.nodes[letter]
         
-        return current.values
+        return list(current.values)
