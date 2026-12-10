@@ -1,0 +1,22 @@
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\begin{document}
+\begin{tabular}{llrrrr}
+\toprule
+Operación & Complejidad & ms por llamada & Crecimiento esperado & Crecimiento observado & $R^2$ \\
+\midrule
+Grados de separación entre dos usuarios & $O(V + E)$ & 1.63 & 5.01 & 2.63 & 0.38 \\
+Vecinos de un usuario a k grados ($k = V$) & $O(V + E)$ & 4.85 & 4.46 & 3.61 & 0.99 \\
+Cadena de amistad más sólida & $O((V + E) \log V)$ & 29.7 & 5.63 & 4.14 & 0.55 \\
+Red troncal & $O((V + E) \log V)$ & 83.4 & 3.80 & 3.49 & 1.00 \\
+Sugerencias de amistades & $O(\Sigma\, \deg(f) + s \log s)$ & 0.858 & 3.93 & 3.77 & 0.99 \\
+Búsqueda de usuarios por prefijo & $O(L + m)$ & 0.00226 & 1.94 & 1.20 & 0.45 \\
+Ranking de influencia ($k = V$) & $O(\log V + k)$ & 1.35 & 1.99 & 2.20 & 1.00 \\
+Añadir y quitar amistad & $O(\log V)$ & 0.0243 & 1.09 & 1.06 & 0.28 \\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize ms por llamada: promedio en el conjunto grande completo ($V$ = 3\,000, $E$ = 19\,345).} \\
+\multicolumn{6}{l}{\footnotesize De 50\,\% a 100\,\% de los usuarios: $V$ creció 2.00 veces y $E$ creció 3.92 veces.}
+\end{tabular}
+\end{document}

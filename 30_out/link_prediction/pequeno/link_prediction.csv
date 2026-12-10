@@ -1,0 +1,9 @@
+seed,method,best_epoch,test_auc,cold_auc
+0,Common friends,,1.0000,0.5000
+0,Node2Vec,6,0.4167,0.5000
+1,Common friends,,0.7500,0.5000
+1,Node2Vec,6,0.6111,0.5000
+2,Common friends,,0.8611,0.5000
+2,Node2Vec,5,0.2639,0.5000
+mean,Common friends,,0.8704,0.5000
+mean,Node2Vec,,0.4306,0.5000
